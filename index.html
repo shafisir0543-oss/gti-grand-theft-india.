@@ -1,152 +1,36 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GTI — Grand Theft India</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>GTI — Srinagar</title>
 <style>
-  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial,sans-serif}
-  #game{position:fixed;inset:0}
-  #hud{position:fixed;inset:0;pointer-events:none;color:white}
-  #brand{position:absolute;top:14px;left:16px;text-shadow:0 2px 8px #000}
-  #brand strong{display:block;font-size:25px;letter-spacing:3px}
-  #brand span{font-size:10px;letter-spacing:3px;color:#d7e3ea}
-  #help{position:absolute;top:15px;right:14px;background:#07121dcc;padding:10px 12px;border:1px solid #ffffff33;border-radius:10px;font-size:12px;line-height:1.5;max-width:190px}
-  #status{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#07121dcc;border:1px solid #ffffff33;border-radius:20px;padding:8px 13px;font-size:12px;white-space:nowrap}
-  #touch{position:absolute;bottom:65px;left:18px;display:none;pointer-events:auto;gap:7px}
-  .pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,42px);gap:4px}
-  .key{border:1px solid #ffffff66;background:#07121dbb;color:white;border-radius:10px;font-size:18px;touch-action:none}
-  .key:active{background:#327c9e}
-  #look{position:absolute;bottom:65px;right:18px;display:none;pointer-events:auto}
-  #look button{width:54px;height:54px;margin-left:5px;border-radius:50%;border:1px solid #ffffff66;background:#07121dbb;color:white;font-size:18px;touch-action:none}
-  @media (pointer:coarse){#touch,#look{display:flex}#help{max-width:150px;font-size:10px}}
-</style>
-</head>
-<body>
-<div id="game"></div>
-<div id="hud">
-  <div id="brand"><strong>GTI</strong><span>GRAND THEFT INDIA</span></div>
-  <div id="help">DAY 1 · SRINAGAR BLOCKOUT<br>WASD / Arrow keys to move<br>Drag / touch buttons on phone<br>Prototype build — not final graphics</div>
-  <div id="status">Welcome to Srinagar · Day 1 foundation</div>
-  <div id="touch">
-    <div class="pad">
-      <span></span><button class="key" data-k="ArrowUp">▲</button><span></span>
-      <button class="key" data-k="ArrowLeft">◀</button><button class="key" data-k="ArrowDown">▼</button><button class="key" data-k="ArrowRight">▶</button>
-    </div>
-  </div>
-  <div id="look"><button id="turnL">↶</button><button id="turnR">↷</button></div>
-</div>
+*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#9ebbc9;font-family:Arial}#game{position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #000}#brand{position:absolute;top:12px;left:14px}#brand b{display:block;font-size:27px;letter-spacing:4px}#brand small{font-size:9px;letter-spacing:2px}#tip{position:absolute;right:10px;top:10px;background:#07121dcc;padding:9px;border-radius:9px;font-size:11px;line-height:1.5}#msg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#07121dcc;padding:8px 12px;border-radius:18px;font-size:11px;white-space:nowrap}#pad,#turn{display:none;position:absolute;bottom:55px;pointer-events:auto}#pad{left:10px;grid-template-columns:repeat(3,42px);gap:4px}#turn{right:10px}button{width:42px;height:42px;background:#07121dcc;color:white;border:1px solid #ffffff88;border-radius:9px;font-size:17px;touch-action:none}@media(pointer:coarse){#pad,#turn{display:grid}#tip{max-width:145px;font-size:10px}}
+</style></head><body><div id="game"></div><div id="hud"><div id="brand"><b>GTI</b><small>GRAND THEFT INDIA · SRINAGAR</small></div><div id="tip">BUILD 02 · SRINAGAR<br>WASD / arrows to move<br>Drag screen to turn<br>Phone: direction buttons</div><div id="pad"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div id="turn"><button id="tl">↶</button><button id="tr">↷</button></div><div id="msg">Explore Srinagar · early 3D prototype</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const mount = document.querySelector('#game');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fc4d5);
-scene.fog = new THREE.Fog(0x9fc4d5, 65, 190);
-
-const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.1, 500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-mount.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xddeeff,0x59604c,2.0));
-const sun = new THREE.DirectionalLight(0xfff0d6,2.2);
-sun.position.set(-35,55,25); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
-scene.add(sun);
-
-const mat=(color,roughness=0.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const groundMat=mat(0x66766a), roadMat=mat(0x343a40), sidewalkMat=mat(0xb6b3a7), waterMat=new THREE.MeshStandardMaterial({color:0x397f9c,roughness:.28,metalness:.12});
-function box(w,h,d,material,x,y,z,cast=true){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m;
-}
-box(220,.5,220,groundMat,0,-.35,0,false);
-// Broad central road and crossing lanes
-box(18,.08,210,roadMat,0,-.06,0,false);
-box(210,.08,14,roadMat,0,-.05,0,false);
-for(let z=-95;z<100;z+=12) box(.22,.025,5,mat(0xe8dfb5),0,.01,z,false);
-for(let x=-98;x<100;x+=12) box(5,.025,.22,mat(0xe8dfb5),x,.01,0,false);
-// Sidewalks
-for(const x of [-11,11]) box(3,.22,210,sidewalkMat,x,.02,0,false);
-for(const z of [-9,9]) box(210,.22,3,sidewalkMat,0,.02,z,false);
-// Dal Lake style water feature on one edge
-box(48,.12,34,waterMat,70,-.12,-65,false);
-// Distant mountain silhouettes
-for(let i=0;i<13;i++){
- const h=18+Math.random()*25, w=18+Math.random()*24;
- const mountain=new THREE.Mesh(new THREE.ConeGeometry(w,h,5),mat(i%2?0x667e83:0x778d91));
- mountain.position.set(-105+i*18,h/2-2,-125-Math.random()*12);scene.add(mountain);
-}
-// Kashmir-inspired city blocks: varied low-rise buildings, balconies, roofs
-const wallColors=[0xc9b99c,0xb7c1bd,0xd3c9b8,0xaeb8ae,0xc2a98d,0xd7d0c4];
-for(let ix=-4;ix<=4;ix++) for(let iz=-4;iz<=4;iz++){
- if(Math.abs(ix)<=1 || Math.abs(iz)<=1) continue;
- const x=ix*22+(Math.random()-.5)*4, z=iz*22+(Math.random()-.5)*4;
- const w=10+Math.random()*5, d=10+Math.random()*5, h=7+Math.random()*13;
- const c=wallColors[Math.floor(Math.random()*wallColors.length)];
- box(w,h,d,mat(c),x,h/2,z);
- // dark window strips on road-facing side
- const winMat=mat(0x435968,.45);
- for(let yy=2.3;yy<h-1;yy+=2.5){
-   for(let xx=-w/2+1.5;xx<w/2-1;xx+=2.4){
-     box(.95,1.25,.08,winMat,x+xx,yy,z+d/2+.05,false);
-   }
- }
- // flat roof parapet
- box(w+.35,.45,d+.35,mat(0x9c9b8d),x,h+.2,z);
-}
-// landmark-style clock tower / central square marker (fictionalized blockout)
-box(7,19,7,mat(0xd2c1a3),-27,9.5,-27);
-box(8,1.2,8,mat(0x8b765e),-27,19.5,-27);
-box(2.4,3,2.4,mat(0xe1d3b6),-27,21.5,-27);
-const clockFace=mat(0xeee6d2);
-for(const side of [[-27,19.6,-23.4],[-27,19.6,-30.6]]) box(2.3,2.3,.12,clockFace,...side,false);
-// Player placeholder
-const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.05,4,8),mat(0x263c59));body.position.y=1.25;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xc99570));head.position.y=2.25;head.castShadow=true;player.add(head);
-const legs=box(.75,.35,.55,mat(0x20242a),0,.28,0);player.add(legs);legs.position.set(0,.28,0);
-player.position.set(0,0,25);
-
-const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;keys[e.key]=true;});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key]=false;});
-document.querySelectorAll('[data-k]').forEach(b=>{
- const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
-});
-let turn=0;
-document.querySelector('#turnL').addEventListener('pointerdown',()=>turn=-1);
-document.querySelector('#turnR').addEventListener('pointerdown',()=>turn=1);
-['pointerup','pointerleave','pointercancel'].forEach(ev=>document.querySelectorAll('#look button').forEach(b=>b.addEventListener(ev,()=>turn=0)));
-
-let dragging=false,lastX=0;
-renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;});
-addEventListener('pointerup',()=>dragging=false);
-renderer.domElement.addEventListener('pointermove',e=>{if(dragging){player.rotation.y-=(e.clientX-lastX)*.006;lastX=e.clientX;}});
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- const forward=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0);
- const side=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0);
- player.rotation.y-=turn*dt*1.8;
- const speed=12;
- const dir=new THREE.Vector3(side,0,-forward).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
- player.position.addScaledVector(dir,speed*dt);
- player.position.x=THREE.MathUtils.clamp(player.position.x,-100,100);
- player.position.z=THREE.MathUtils.clamp(player.position.z,-100,100);
- const target=new THREE.Vector3(player.position.x,player.position.y+2.3,player.position.z);
- const behind=new THREE.Vector3(0,6,11).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
- camera.position.lerp(target.clone().add(behind),.09);
- camera.lookAt(target);
- renderer.render(scene,camera);
-}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-</script>
-</body>
-</html>
+const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ebbc9);scene.fog=new THREE.Fog(0x9ebbc9,90,250);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f5ff,0x656050,2));const sun=new THREE.DirectionalLight(0xffedcf,2);sun.position.set(-40,65,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.88}),ground=M(0x68796e),road=M(0x30383c),sidewalk=M(0xb8ae9e),wood=M(0x634b36),glass=M(0x526e7a),cream=M(0xd4c5a8),brick=M(0xa9775c);
+function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(260,.5,260,ground,0,-.4,0);box(19,.12,235,road,0,-.08,0);box(235,.12,17,road,0,-.08,0);
+for(let z=-112;z<115;z+=10)box(.16,.025,4.5,M(0xe8dfc5),0,0,z);for(let x=-112;x<115;x+=10)box(4.5,.025,.16,M(0xe8dfc5),x,0,0);
+for(let x of [-12,12])box(4,.24,235,sidewalk,x,.02,0);for(let z of [-11,11])box(235,.24,4,sidewalk,0,.02,z);
+box(55,.16,43,M(0x397f99),78,-.16,-76);box(58,.3,2.5,sidewalk,78,.02,-53);
+for(let i=0;i<14;i++){let h=24+i%5*5;let m=new THREE.Mesh(new THREE.ConeGeometry(18+i%3*4,h,6),M(i%2?0x6d8589:0x7e9290));m.position.set(-125+i*19,h/2-2,-145);scene.add(m)}
+function building(x,z,w,d,h,wall){box(w,h,d,wall,x,h/2,z);box(w+.3,.4,d+.3,M(0x77776d),x,h+.2,z);box(w+.3,.55,d+.3,M(0x9a8f7b),x,.35,z);
+let cols=Math.max(2,Math.floor(w/2.8)),rows=Math.max(2,Math.floor((h-2)/2.6));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let wx=x-w/2+(c+.5)*w/cols,wy=1.6+r*2.4;box(w/cols*.48,1.15,.09,wood,wx,wy,z+d/2+.06);box(w/cols*.32,.8,.035,glass,wx,wy,z+d/2+.12)}
+box(w*.5,1.7,.12,wood,x,.9,z+d/2+.13);for(let y=3.5;y<h-1;y+=5){box(w*.78,.12,.9,sidewalk,x,y,z+d/2+.5);box(w*.78,.5,.08,wood,x,y+.3,z+d/2+.95)}}
+let walls=[cream,brick,M(0xc3c8bd),M(0xb9a58b),M(0xd7cdbd)];for(let s of [-1,1])for(let i=0;i<9;i++)building(s*(20+i%2*4),-91+i*22,11+i%3*2,11+i%2*2,8+i%4*2.8,walls[i%5]);
+building(-37,28,15,13,10,cream);let roof=new THREE.Mesh(new THREE.ConeGeometry(11,4,4),wood);roof.position.set(-37,12,28);roof.rotation.y=Math.PI/4;scene.add(roof);
+box(8,18,8,cream,-38,9,-37);box(9,1,9,wood,-38,18.5,-37);box(3,4,3,cream,-38,21,-37);
+function tree(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,3,7),wood);t.position.set(x,1.5,z);scene.add(t);let c=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,7),M(0x486b4e));c.position.set(x,4,z);scene.add(c)}for(let z=-90;z<95;z+=17){tree(-14,z);tree(14,z)}
+// Human-shaped placeholder with separate clothing, head, hair and animated limbs
+const player=new THREE.Group();scene.add(player);const skin=M(0xb9825e),jacket=M(0x293c4c),pants=M(0x252b32),shoe=M(0x17191b);
+function part(g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;player.add(o);return o}
+part(new THREE.CapsuleGeometry(.43,.8,4,8),jacket,0,1.35,0);part(new THREE.SphereGeometry(.31,12,10),skin,0,2.15,0);part(new THREE.SphereGeometry(.32,12,8),M(0x24201c),0,2.34,-.02);
+let al=part(new THREE.CapsuleGeometry(.13,.62,3,6),jacket,-.53,1.35,0),ar=part(new THREE.CapsuleGeometry(.13,.62,3,6),jacket,.53,1.35,0),ll=part(new THREE.CapsuleGeometry(.17,.62,3,6),pants,-.2,.55,0),lr=part(new THREE.CapsuleGeometry(.17,.62,3,6),pants,.2,.55,0);part(new THREE.BoxGeometry(.25,.15,.42),shoe,-.2,.12,-.06);part(new THREE.BoxGeometry(.25,.15,.42),shoe,.2,.12,-.06);player.position.set(0,0,30);
+// parked car placeholder
+const car=new THREE.Group();scene.add(car);car.position.set(5,0,-16);function carPart(g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);car.add(o)}carPart(new THREE.BoxGeometry(2.2,.65,4),M(0x963b32),0,.8,0);carPart(new THREE.BoxGeometry(1.75,.65,1.9),glass,0,1.42,-.15);for(let x of [-1,1])for(let z of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),shoe);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);car.add(w)}
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+let turn=0;document.querySelector('#tl').onpointerdown=()=>turn=-1;document.querySelector('#tr').onpointerdown=()=>turn=1;['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelectorAll('#turn button').forEach(b=>b.addEventListener(ev,()=>turn=0)));
+let drag=false,last=0;renderer.domElement.onpointerdown=e=>{drag=true;last=e.clientX};addEventListener('pointerup',()=>drag=false);renderer.domElement.onpointermove=e=>{if(drag){player.rotation.y-=(e.clientX-last)*.006;last=e.clientX}};
+let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);player.rotation.y-=turn*dt*1.6;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),moving=!!(f||s);if(moving){let v=new THREE.Vector3(s,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);player.position.addScaledVector(v,7.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105)}let sw=moving?Math.sin(performance.now()*.009)*.35:0;ll.rotation.x=sw;lr.rotation.x=-sw;al.rotation.x=-sw*.7;ar.rotation.x=sw*.7;let target=new THREE.Vector3(player.position.x,1.6,player.position.z),off=new THREE.Vector3(0,5.1,9.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(target.clone().add(off),.1);camera.lookAt(target);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});/script></body></html>
