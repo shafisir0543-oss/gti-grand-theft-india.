@@ -1,38 +1,191 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>GTI — Srinagar</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GTI — Grand Theft India | Srinagar</title>
 <style>
-*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#9ebbc9;font-family:Arial}#game{position:fixed;inset:0}
-#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #000}#brand{position:absolute;top:12px;left:14px}#brand b{display:block;font-size:27px;letter-spacing:4px}#brand small{font-size:9px;letter-spacing:2px}#tip{position:absolute;right:10px;top:10px;background:#07121dcc;padding:9px;border-radius:9px;font-size:11px;line-height:1.5}#msg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#07121dcc;padding:8px 12px;border-radius:18px;font-size:11px;white-space:nowrap}#pad,#turn{display:none;position:absolute;bottom:55px;pointer-events:auto}#pad{left:10px;grid-template-columns:repeat(3,42px);gap:4px}#turn{right:10px}button{width:42px;height:42px;background:#07121dcc;color:white;border:1px solid #ffffff88;border-radius:9px;font-size:17px;touch-action:none}@media(pointer:coarse){#pad,#turn{display:grid}#tip{max-width:145px;font-size:10px}}
-</style></head><body><div id="game"></div><div id="hud"><div id="brand"><b>GTI</b><small>GRAND THEFT INDIA · SRINAGAR</small></div><div id="tip">BUILD 02 · SRINAGAR<br>WASD / arrows to move<br>Drag screen to turn<br>Phone: direction buttons</div><div id="pad"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div id="turn"><button id="tl">↶</button><button id="tr">↷</button></div><div id="msg">Explore Srinagar · early 3D prototype</div></div>
+*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#9ebbc9;font-family:Arial,sans-serif}#game{position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}
+#brand{position:absolute;top:12px;left:14px}#brand b{display:block;font-size:27px;letter-spacing:4px}#brand small{font-size:9px;letter-spacing:2px}
+#tip{position:absolute;right:10px;top:10px;background:#07121dcc;padding:9px;border-radius:9px;font-size:11px;line-height:1.5}
+#msg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#07121dcc;padding:8px 12px;border-radius:18px;font-size:11px;white-space:nowrap}
+#pad,#turn{display:none;position:absolute;bottom:55px;pointer-events:auto}#pad{left:10px;grid-template-columns:repeat(3,42px);gap:4px}#turn{right:10px;gap:5px}
+button{width:42px;height:42px;background:#07121dcc;color:white;border:1px solid #ffffff88;border-radius:9px;font-size:17px;touch-action:none}
+@media(pointer:coarse){#pad,#turn{display:grid}#tip{max-width:155px;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div id="brand"><b>GTI</b><small>GRAND THEFT INDIA · SRINAGAR</small></div>
+ <div id="tip">BUILD 03 · ASSET TEST<br>WASD / arrows to move<br>Drag screen to turn<br>Phone: direction buttons</div>
+ <div id="pad"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+ <div id="turn"><button id="tl">↶</button><button id="tr">↷</button></div>
+ <div id="msg">GTI · Srinagar asset prototype</div>
+</div>
 <script type="module">
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ebbc9);scene.fog=new THREE.Fog(0x9ebbc9,90,250);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8f5ff,0x656050,2));const sun=new THREE.DirectionalLight(0xffedcf,2);sun.position.set(-40,65,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.88}),ground=M(0x68796e),road=M(0x30383c),sidewalk=M(0xb8ae9e),wood=M(0x634b36),glass=M(0x526e7a),cream=M(0xd4c5a8),brick=M(0xa9775c);
-function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-box(260,.5,260,ground,0,-.4,0);box(19,.12,235,road,0,-.08,0);box(235,.12,17,road,0,-.08,0);
-for(let z=-112;z<115;z+=10)box(.16,.025,4.5,M(0xe8dfc5),0,0,z);for(let x=-112;x<115;x+=10)box(4.5,.025,.16,M(0xe8dfc5),x,0,0);
-for(let x of [-12,12])box(4,.24,235,sidewalk,x,.02,0);for(let z of [-11,11])box(235,.24,4,sidewalk,0,.02,z);
-box(55,.16,43,M(0x397f99),78,-.16,-76);box(58,.3,2.5,sidewalk,78,.02,-53);
-for(let i=0;i<14;i++){let h=24+i%5*5;let m=new THREE.Mesh(new THREE.ConeGeometry(18+i%3*4,h,6),M(i%2?0x6d8589:0x7e9290));m.position.set(-125+i*19,h/2-2,-145);scene.add(m)}
-function building(x,z,w,d,h,wall){box(w,h,d,wall,x,h/2,z);box(w+.3,.4,d+.3,M(0x77776d),x,h+.2,z);box(w+.3,.55,d+.3,M(0x9a8f7b),x,.35,z);
-let cols=Math.max(2,Math.floor(w/2.8)),rows=Math.max(2,Math.floor((h-2)/2.6));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let wx=x-w/2+(c+.5)*w/cols,wy=1.6+r*2.4;box(w/cols*.48,1.15,.09,wood,wx,wy,z+d/2+.06);box(w/cols*.32,.8,.035,glass,wx,wy,z+d/2+.12)}
-box(w*.5,1.7,.12,wood,x,.9,z+d/2+.13);for(let y=3.5;y<h-1;y+=5){box(w*.78,.12,.9,sidewalk,x,y,z+d/2+.5);box(w*.78,.5,.08,wood,x,y+.3,z+d/2+.95)}}
-let walls=[cream,brick,M(0xc3c8bd),M(0xb9a58b),M(0xd7cdbd)];for(let s of [-1,1])for(let i=0;i<9;i++)building(s*(20+i%2*4),-91+i*22,11+i%3*2,11+i%2*2,8+i%4*2.8,walls[i%5]);
-building(-37,28,15,13,10,cream);let roof=new THREE.Mesh(new THREE.ConeGeometry(11,4,4),wood);roof.position.set(-37,12,28);roof.rotation.y=Math.PI/4;scene.add(roof);
-box(8,18,8,cream,-38,9,-37);box(9,1,9,wood,-38,18.5,-37);box(3,4,3,cream,-38,21,-37);
-function tree(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,3,7),wood);t.position.set(x,1.5,z);scene.add(t);let c=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,7),M(0x486b4e));c.position.set(x,4,z);scene.add(c)}for(let z=-90;z<95;z+=17){tree(-14,z);tree(14,z)}
-// Human-shaped placeholder with separate clothing, head, hair and animated limbs
-const player=new THREE.Group();scene.add(player);const skin=M(0xb9825e),jacket=M(0x293c4c),pants=M(0x252b32),shoe=M(0x17191b);
-function part(g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;player.add(o);return o}
-part(new THREE.CapsuleGeometry(.43,.8,4,8),jacket,0,1.35,0);part(new THREE.SphereGeometry(.31,12,10),skin,0,2.15,0);part(new THREE.SphereGeometry(.32,12,8),M(0x24201c),0,2.34,-.02);
-let al=part(new THREE.CapsuleGeometry(.13,.62,3,6),jacket,-.53,1.35,0),ar=part(new THREE.CapsuleGeometry(.13,.62,3,6),jacket,.53,1.35,0),ll=part(new THREE.CapsuleGeometry(.17,.62,3,6),pants,-.2,.55,0),lr=part(new THREE.CapsuleGeometry(.17,.62,3,6),pants,.2,.55,0);part(new THREE.BoxGeometry(.25,.15,.42),shoe,-.2,.12,-.06);part(new THREE.BoxGeometry(.25,.15,.42),shoe,.2,.12,-.06);player.position.set(0,0,30);
-// parked car placeholder
-const car=new THREE.Group();scene.add(car);car.position.set(5,0,-16);function carPart(g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);car.add(o)}carPart(new THREE.BoxGeometry(2.2,.65,4),M(0x963b32),0,.8,0);carPart(new THREE.BoxGeometry(1.75,.65,1.9),glass,0,1.42,-.15);for(let x of [-1,1])for(let z of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),shoe);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);car.add(w)}
-const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-let turn=0;document.querySelector('#tl').onpointerdown=()=>turn=-1;document.querySelector('#tr').onpointerdown=()=>turn=1;['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelectorAll('#turn button').forEach(b=>b.addEventListener(ev,()=>turn=0)));
-let drag=false,last=0;renderer.domElement.onpointerdown=e=>{drag=true;last=e.clientX};addEventListener('pointerup',()=>drag=false);renderer.domElement.onpointermove=e=>{if(drag){player.rotation.y-=(e.clientX-last)*.006;last=e.clientX}};
-let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);player.rotation.y-=turn*dt*1.6;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),moving=!!(f||s);if(moving){let v=new THREE.Vector3(s,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);player.position.addScaledVector(v,7.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105)}let sw=moving?Math.sin(performance.now()*.009)*.35:0;ll.rotation.x=sw;lr.rotation.x=-sw;al.rotation.x=-sw*.7;ar.rotation.x=sw*.7;let target=new THREE.Vector3(player.position.x,1.6,player.position.z),off=new THREE.Vector3(0,5.1,9.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(target.clone().add(off),.1);camera.lookAt(target);renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+import { GLTFLoader } from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+const root=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb8c6);
+scene.fog=new THREE.Fog(0x9bb8c6,105,290);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.shadowMap.enabled=false;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+root.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xe7f4ff,0x5b554b,2.0));
+const sun=new THREE.DirectionalLight(0xffe5bf,2.0);sun.position.set(-45,75,30);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const ground=mat(0x66766b),asphalt=mat(0x252b30),pavement=mat(0xb7ad9d),brick=mat(0x986c56),
+cream=mat(0xd0c2a7),plaster=mat(0xb9b9aa),wood=mat(0x59402e),glass=mat(0x45616b),
+dark=mat(0x343a3c),green=mat(0x405c45),roof=mat(0x6e6255);
+
+function meshBox(w,h,d,m,x,y,z, parent=scene){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o;
+}
+meshBox(300,.5,300,ground,0,-.45,0);
+// Road grid, curb edges and lane markings
+meshBox(22,.12,260,asphalt,0,-.12,0);meshBox(260,.12,20,asphalt,0,-.12,0);
+for(const x of [-12.2,12.2])meshBox(.45,.24,260,pavement,x,-.02,0);
+for(const z of [-11.2,11.2])meshBox(260,.24,.45,pavement,0,-.02,z);
+const lane=mat(0xe5d9b7);
+for(let z=-125;z<130;z+=12)meshBox(.13,.025,5,lane,0,-.045,z);
+for(let x=-125;x<130;x+=12)meshBox(5,.025,.13,lane,x,-.045,0);
+
+// Distant mountain ridge
+for(let i=0;i<18;i++){
+ const h=27+(i%5)*7, mountain=new THREE.Mesh(new THREE.ConeGeometry(20+(i%3)*5,h,5),mat(i%2?0x718780:0x83958c));
+ mountain.position.set(-155+i*19,h/2-2,-165);scene.add(mountain);
+}
+// Buildings with varied façades, windows, balconies, shopfronts and roofs
+function building(x,z,w,d,h,wall,seed){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ meshBox(w,h,d,wall,0,h/2,0,g);
+ meshBox(w+.35,.38,d+.35,roof,0,h+.18,0,g);
+ meshBox(w+.2,.35,d+.2,mat(0x887b6c),0,.25,0,g);
+ const cols=Math.max(2,Math.floor(w/2.4)),rows=Math.max(2,Math.floor((h-2)/2.6));
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+   const wx=-w/2+(c+.5)*w/cols,wy=1.65+r*2.45;
+   meshBox(w/cols*.58,1.25,.07,wood,wx,wy,d/2+.045,g);
+   meshBox(w/cols*.42,.9,.035,glass,wx,wy,d/2+.09,g);
+   if((c+r+seed)%3===0)meshBox(w/cols*.65,.09,.45,pavement,wx,wy-.72,d/2+.28,g);
+ }
+ // shop fascia and entrance
+ meshBox(w*.78,.55,.12,mat(0x493b30),0,2.7,d/2+.12,g);
+ meshBox(w*.32,1.8,.12,wood,0,.95,d/2+.13,g);
+ // roof parapet
+ meshBox(w,.5,.25,roof,0,h+.48,d/2,g);
+}
+const walls=[cream,brick,plaster,mat(0xb8a58d),mat(0xd2c9b8)];
+for(const side of [-1,1]){
+ for(let i=0;i<10;i++){
+   const x=side*(21+(i%2)*5),z=-112+i*24;
+   building(x,z,11+(i%3)*2,12+(i%2)*2,9+(i%4)*2.5,walls[(i+(side===1?1:0))%walls.length],i);
+ }
+}
+// Side lanes and extra smaller buildings
+for(let i=0;i<5;i++){
+ building(-48+i*22,42,13,12,8+(i%3)*2,walls[(i+2)%walls.length],i+4);
+}
+// Traditional Kashmiri-inspired timber house silhouette (original stylized design)
+building(-39,20,16,13,10,mat(0xb99b7d),2);
+const roofShape=new THREE.Mesh(new THREE.ConeGeometry(12,4,4),mat(0x584536));
+roofShape.position.set(-39,12,20);roofShape.rotation.y=Math.PI/4;scene.add(roofShape);
+
+// Trees, trunks and foliage
+function tree(x,z,scale=1){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.28*scale,3*scale,7),wood);trunk.position.set(x,1.5*scale,z);scene.add(trunk);
+ for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.SphereGeometry((1.35-j*.12)*scale,8,7),green);crown.position.set(x+(j-1)*.35*scale,3.6*scale+j*.25*scale,z);scene.add(crown);}
+}
+for(let z=-105;z<110;z+=18){tree(-15,z,.9);tree(15,z,.9);}
+
+// Small water edge / Dal Lake-inspired visual area
+meshBox(48,.12,36,mat(0x39788b),83,-.18,-82);
+for(let i=0;i<9;i++){const ripple=meshBox(4,.015,.08,mat(0x8ab2b5),65+i*4,-.095,-93+(i%3)*8);}
+
+// Parked vehicle prop
+const car=new THREE.Group();scene.add(car);car.position.set(5,0,-17);
+meshBox(2.25,.72,4.3,mat(0x7e302b),0,.78,0,car);
+meshBox(1.75,.72,2.05,glass,0,1.48,-.1,car);
+for(const x of [-1.12,1.12])for(const z of [-1.35,1.35]){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.42,z);car.add(wheel);
+}
+
+// Load a genuine animated humanoid GLB sample model. A simple fallback appears if the asset cannot load.
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,30);
+let mixer=null,walkAction=null,modelLoaded=false;
+function fallbackHuman(){
+ const skin=mat(0xb9825e),jacket=mat(0x293c4c),pants=mat(0x252b32);
+ meshBox(.85,1.15,.45,jacket,0,1.25,0,player);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),skin);head.position.set(0,2.05,0);player.add(head);
+ meshBox(.62,.16,.55,mat(0x28211d),0,2.28,0,player);
+ for(const x of [-.22,.22])meshBox(.25,.9,.3,pants,x,.48,0,player);
+ for(const x of [-.52,.52])meshBox(.22,.85,.25,jacket,x,1.25,0,player);
+}
+fallbackHuman();
+const loader=new GLTFLoader();
+loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',gltf=>{
+ // Replace the temporary figure with a real rigged, animated 3D character.
+ while(player.children.length)player.remove(player.children[0]);
+ const model=gltf.scene;model.scale.setScalar(1.0);model.position.set(0,0,0);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=true;}});
+ player.add(model);modelLoaded=true;
+ mixer=new THREE.AnimationMixer(model);
+ const clips=gltf.animations||[];
+ const walk=THREE.AnimationClip.findByName(clips,'Walk')||clips.find(c=>/walk/i.test(c.name));
+ const idle=THREE.AnimationClip.findByName(clips,'Idle')||clips.find(c=>/idle/i.test(c.name));
+ if(walk){walkAction=mixer.clipAction(walk);walkAction.play();}
+ else if(idle){walkAction=mixer.clipAction(idle);walkAction.play();}
+},undefined,err=>{console.warn('3D character asset could not load; using fallback character.',err);});
+
+// Controls
+const keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{
+ const k=b.dataset.k;
+ b.onpointerdown=e=>{e.preventDefault();keys[k]=true;};
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+});
+let turn=0;
+document.querySelector('#tl').onpointerdown=()=>turn=-1;
+document.querySelector('#tr').onpointerdown=()=>turn=1;
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelectorAll('#turn button').forEach(b=>b.addEventListener(ev,()=>turn=0)));
+let drag=false,last=0;
+renderer.domElement.onpointerdown=e=>{drag=true;last=e.clientX;};
+addEventListener('pointerup',()=>drag=false);
+renderer.domElement.onpointermove=e=>{if(drag){player.rotation.y-=(e.clientX-last)*.006;last=e.clientX;}};
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(mixer)mixer.update(dt);
+ player.rotation.y-=turn*dt*1.5;
+ const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+ const s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ const moving=!!(f||s);
+ if(moving){
+  const v=new THREE.Vector3(s,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+  player.position.addScaledVector(v,6.2*dt);
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-115,115);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-120,120);
+ }
+ if(walkAction)walkAction.paused=!moving;
+ const target=new THREE.Vector3(player.position.x,1.5,player.position.z);
+ const offset=new THREE.Vector3(0,5.2,10.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+ camera.position.lerp(target.clone().add(offset),.1);camera.lookAt(target);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
